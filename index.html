@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CampusConnect — Student Club Portal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- TOAST NOTIFICATION -->
+<div id="toast-container"></div>
+
+<!-- AUTH SECTION -->
+<div id="auth-section" class="auth-wrapper">
+  <div class="auth-brand">
+    <div class="brand-logo">CC</div>
+    <h1>CampusConnect</h1>
+    <p>Your gateway to campus life</p>
+  </div>
+  <div class="auth-card">
+    <!-- LOGIN FORM -->
+    <div id="login-form" class="auth-tab-content active">
+      <h2>Welcome back</h2>
+      <p class="auth-sub">Sign in to your account</p>
+      <div class="form-group">
+        <label>Email Address</label>
+        <input type="email" id="login-email" placeholder="you@university.edu">
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="login-password" placeholder="••••••••">
+      </div>
+      <div class="form-hint">Demo admin: <strong>admin@campus.edu</strong> / <strong>admin123</strong></div>
+      <button class="btn-primary full-width" onclick="handleLogin()">Sign In</button>
+      <p class="auth-switch">Don't have an account? <a href="#" onclick="switchAuthTab('register')">Register</a></p>
+    </div>
+    <!-- REGISTER FORM -->
+    <div id="register-form" class="auth-tab-content">
+      <h2>Join CampusConnect</h2>
+      <p class="auth-sub">Create your student account</p>
+      <div class="form-group">
+        <label>Full Name</label>
+        <input type="text" id="reg-name" placeholder="Your full name">
+      </div>
+      <div class="form-group">
+        <label>Email Address</label>
+        <input type="email" id="reg-email" placeholder="you@university.edu">
+      </div>
+      <div class="form-group">
+        <label>Student ID</label>
+        <input type="text" id="reg-student-id" placeholder="STU2024XXXX">
+      </div>
+      <div class="form-group">
+        <label>Department</label>
+        <select id="reg-department">
+          <option value="">Select Department</option>
+          <option>Computer Science</option>
+          <option>Engineering</option>
+          <option>Business</option>
+          <option>Arts & Humanities</option>
+          <option>Sciences</option>
+          <option>Medicine</option>
+          <option>Law</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="reg-password" placeholder="Minimum 6 characters">
+      </div>
+      <button class="btn-primary full-width" onclick="handleRegister()">Create Account</button>
+      <p class="auth-switch">Already have an account? <a href="#" onclick="switchAuthTab('login')">Sign In</a></p>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="app-section" class="app-wrapper hidden">
+
+  <!-- TOP NAVBAR -->
+  <nav class="navbar">
+    <div class="nav-left">
+      <button class="hamburger" onclick="toggleSidebar()">
+        <span></span><span></span><span></span>
+      </button>
+      <div class="nav-brand">
+        <div class="brand-logo-sm">CC</div>
+        <span>CampusConnect</span>
+      </div>
+    </div>
+    <div class="nav-center">
+      <div class="search-bar">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        <input type="text" id="global-search" placeholder="Search clubs, events..." oninput="handleGlobalSearch(this.value)">
+      </div>
+    </div>
+    <div class="nav-right">
+      <button class="theme-toggle" onclick="toggleTheme()" title="Toggle theme">
+        <svg class="sun-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+        <svg class="moon-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+      <div class="notif-btn" onclick="toggleNotifPanel()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        <span class="notif-badge" id="notif-badge">0</span>
+      </div>
+      <div class="user-avatar" onclick="navigateTo('profile')" id="nav-avatar">?</div>
+    </div>
+  </nav>
+
+  <!-- NOTIFICATION PANEL -->
+  <div id="notif-panel" class="notif-panel hidden">
+    <div class="notif-header">
+      <h3>Notifications</h3>
+      <button onclick="clearNotifications()">Clear all</button>
+    </div>
+    <div id="notif-list" class="notif-list"></div>
+  </div>
+
+  <div class="app-body">
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+      <nav class="sidebar-nav">
+        <a href="#" class="nav-item active" data-page="dashboard" onclick="navigateTo('dashboard')">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+          Dashboard
+        </a>
+        <a href="#" class="nav-item" data-page="clubs" onclick="navigateTo('clubs')">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          Clubs
+        </a>
+        <a href="#" class="nav-item" data-page="events" onclick="navigateTo('events')">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          Events
+        </a>
+        <a href="#" class="nav-item" data-page="profile" onclick="navigateTo('profile')">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          Profile
+        </a>
+        <div id="admin-nav-item" class="hidden">
+          <div class="nav-divider"></div>
+          <a href="#" class="nav-item admin-item" data-page="admin" onclick="navigateTo('admin')">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            Admin Panel
+          </a>
+        </div>
+      </nav>
+      <div class="sidebar-footer">
+        <button class="logout-btn" onclick="handleLogout()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          Logout
+        </button>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content" id="main-content">
+
+      <!-- DASHBOARD PAGE -->
+      <div id="page-dashboard" class="page active">
+        <div class="page-header">
+          <div>
+            <h1 id="dash-welcome">Welcome back!</h1>
+            <p class="page-sub">Here's what's happening on campus today.</p>
+          </div>
+          <div class="header-date" id="header-date"></div>
+        </div>
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-icon clubs-icon">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            </div>
+            <div class="stat-info">
+              <span class="stat-num" id="stat-clubs">0</span>
+              <span class="stat-label">Clubs Joined</span>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon events-icon">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            </div>
+            <div class="stat-info">
+              <span class="stat-num" id="stat-events">0</span>
+              <span class="stat-label">Events Registered</span>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon total-icon">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+            </div>
+            <div class="stat-info">
+              <span class="stat-num" id="stat-total-clubs">0</span>
+              <span class="stat-label">Total Clubs</span>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon upcoming-icon">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            </div>
+            <div class="stat-info">
+              <span class="stat-num" id="stat-upcoming">0</span>
+              <span class="stat-label">Upcoming Events</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="dash-grid">
+          <div class="dash-section">
+            <div class="section-header">
+              <h2>My Clubs</h2>
+              <a href="#" onclick="navigateTo('clubs')" class="see-all">See all →</a>
+            </div>
+            <div id="dash-clubs-list" class="dash-clubs-list"></div>
+          </div>
+          <div class="dash-section">
+            <div class="section-header">
+              <h2>Upcoming Events</h2>
+              <a href="#" onclick="navigateTo('events')" class="see-all">See all →</a>
+            </div>
+            <div id="dash-events-list" class="dash-events-list"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CLUBS PAGE -->
+      <div id="page-clubs" class="page">
+        <div class="page-header">
+          <div>
+            <h1>Clubs Directory</h1>
+            <p class="page-sub">Explore and join campus clubs</p>
+          </div>
+        </div>
+        <div class="filter-bar">
+          <input type="text" class="filter-search" id="clubs-search" placeholder="Search clubs..." oninput="filterClubs()">
+          <div class="filter-tags">
+            <button class="filter-tag active" onclick="setClubFilter('all', this)">All</button>
+            <button class="filter-tag" onclick="setClubFilter('Tech', this)">Tech</button>
+            <button class="filter-tag" onclick="setClubFilter('Cultural', this)">Cultural</button>
+            <button class="filter-tag" onclick="setClubFilter('Sports', this)">Sports</button>
+            <button class="filter-tag" onclick="setClubFilter('Arts', this)">Arts</button>
+            <button class="filter-tag" onclick="setClubFilter('Science', this)">Science</button>
+          </div>
+        </div>
+        <div id="clubs-grid" class="cards-grid"></div>
+      </div>
+
+      <!-- EVENTS PAGE -->
+      <div id="page-events" class="page">
+        <div class="page-header">
+          <div>
+            <h1>Campus Events</h1>
+            <p class="page-sub">Discover and register for events</p>
+          </div>
+        </div>
+        <div class="filter-bar">
+          <input type="text" class="filter-search" id="events-search" placeholder="Search events..." oninput="filterEvents()">
+          <div class="filter-tags">
+            <button class="filter-tag active" onclick="setEventFilter('all', this)">All</button>
+            <button class="filter-tag" onclick="setEventFilter('Workshop', this)">Workshop</button>
+            <button class="filter-tag" onclick="setEventFilter('Competition', this)">Competition</button>
+            <button class="filter-tag" onclick="setEventFilter('Cultural', this)">Cultural</button>
+            <button class="filter-tag" onclick="setEventFilter('Sports', this)">Sports</button>
+            <button class="filter-tag" onclick="setEventFilter('Seminar', this)">Seminar</button>
+          </div>
+        </div>
+        <div id="events-grid" class="cards-grid"></div>
+      </div>
+
+      <!-- PROFILE PAGE -->
+      <div id="page-profile" class="page">
+        <div class="page-header">
+          <h1>My Profile</h1>
+          <p class="page-sub">Manage your account information</p>
+        </div>
+        <div class="profile-grid">
+          <div class="profile-card">
+            <div class="profile-avatar-large" id="profile-avatar-display">?</div>
+            <h2 id="profile-name-display">Loading...</h2>
+            <p id="profile-email-display" class="profile-email">loading...</p>
+            <span class="profile-badge" id="profile-role-badge">Student</span>
+            <div class="profile-stats">
+              <div><span id="profile-clubs-count">0</span><small>Clubs</small></div>
+              <div><span id="profile-events-count">0</span><small>Events</small></div>
+            </div>
+          </div>
+          <div class="profile-details">
+            <div class="card-box">
+              <div class="card-box-header">
+                <h3>Edit Information</h3>
+                <button class="btn-sm" onclick="saveProfile()">Save Changes</button>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label>Full Name</label>
+                  <input type="text" id="edit-name" placeholder="Full name">
+                </div>
+                <div class="form-group">
+                  <label>Student ID</label>
+                  <input type="text" id="edit-student-id" placeholder="STU2024XXXX">
+                </div>
+              </div>
+              <div class="form-group">
+                <label>Email</label>
+                <input type="email" id="edit-email" placeholder="email@university.edu">
+              </div>
+              <div class="form-group">
+                <label>Department</label>
+                <select id="edit-department">
+                  <option value="">Select Department</option>
+                  <option>Computer Science</option>
+                  <option>Engineering</option>
+                  <option>Business</option>
+                  <option>Arts & Humanities</option>
+                  <option>Sciences</option>
+                  <option>Medicine</option>
+                  <option>Law</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Bio</label>
+                <textarea id="edit-bio" rows="3" placeholder="Tell us about yourself..."></textarea>
+              </div>
+            </div>
+
+            <div class="card-box">
+              <h3>My Clubs</h3>
+              <div id="profile-clubs-list" class="mini-list"></div>
+            </div>
+
+            <div class="card-box">
+              <h3>Registered Events</h3>
+              <div id="profile-events-list" class="mini-list"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ADMIN PAGE -->
+      <div id="page-admin" class="page">
+        <div class="page-header">
+          <h1>Admin Panel</h1>
+          <p class="page-sub">Manage clubs and events</p>
+        </div>
+        <div class="admin-tabs">
+          <button class="admin-tab active" onclick="switchAdminTab('clubs', this)">Manage Clubs</button>
+          <button class="admin-tab" onclick="switchAdminTab('events', this)">Manage Events</button>
+        </div>
+
+        <!-- Admin Clubs Tab -->
+        <div id="admin-clubs-tab" class="admin-tab-content active">
+          <div class="admin-actions">
+            <button class="btn-primary" onclick="openModal('add-club-modal')">+ Add New Club</button>
+          </div>
+          <div id="admin-clubs-table" class="admin-table-wrap"></div>
+        </div>
+
+        <!-- Admin Events Tab -->
+        <div id="admin-events-tab" class="admin-tab-content">
+          <div class="admin-actions">
+            <button class="btn-primary" onclick="openModal('add-event-modal')">+ Add New Event</button>
+          </div>
+          <div id="admin-events-table" class="admin-table-wrap"></div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<!-- MODAL: ADD/EDIT CLUB -->
+<div id="add-club-modal" class="modal-overlay hidden" onclick="closeModalOutside(event, 'add-club-modal')">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="club-modal-title">Add New Club</h3>
+      <button class="modal-close" onclick="closeModal('add-club-modal')">✕</button>
+    </div>
+    <input type="hidden" id="edit-club-id">
+    <div class="form-group">
+      <label>Club Name</label>
+      <input type="text" id="club-name" placeholder="Enter club name">
+    </div>
+    <div class="form-group">
+      <label>Description</label>
+      <textarea id="club-desc" rows="3" placeholder="Club description..."></textarea>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Category</label>
+        <select id="club-category">
+          <option>Tech</option>
+          <option>Cultural</option>
+          <option>Sports</option>
+          <option>Arts</option>
+          <option>Science</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Max Members</label>
+        <input type="number" id="club-max" placeholder="50" min="1">
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Faculty Advisor</label>
+      <input type="text" id="club-advisor" placeholder="Dr. Smith">
+    </div>
+    <div class="modal-footer">
+      <button class="btn-outline" onclick="closeModal('add-club-modal')">Cancel</button>
+      <button class="btn-primary" onclick="saveClub()">Save Club</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: ADD/EDIT EVENT -->
+<div id="add-event-modal" class="modal-overlay hidden" onclick="closeModalOutside(event, 'add-event-modal')">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="event-modal-title">Add New Event</h3>
+      <button class="modal-close" onclick="closeModal('add-event-modal')">✕</button>
+    </div>
+    <input type="hidden" id="edit-event-id">
+    <div class="form-group">
+      <label>Event Title</label>
+      <input type="text" id="event-title" placeholder="Event title">
+    </div>
+    <div class="form-group">
+      <label>Description</label>
+      <textarea id="event-desc" rows="3" placeholder="Event description..."></textarea>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Date</label>
+        <input type="date" id="event-date">
+      </div>
+      <div class="form-group">
+        <label>Time</label>
+        <input type="time" id="event-time">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Venue</label>
+        <input type="text" id="event-venue" placeholder="Main Hall, Room 201">
+      </div>
+      <div class="form-group">
+        <label>Category</label>
+        <select id="event-category">
+          <option>Workshop</option>
+          <option>Competition</option>
+          <option>Cultural</option>
+          <option>Sports</option>
+          <option>Seminar</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Organizer Club</label>
+      <input type="text" id="event-organizer" placeholder="Tech Club">
+    </div>
+    <div class="modal-footer">
+      <button class="btn-outline" onclick="closeModal('add-event-modal')">Cancel</button>
+      <button class="btn-primary" onclick="saveEvent()">Save Event</button>
+    </div>
+  </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
